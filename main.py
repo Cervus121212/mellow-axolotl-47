@@ -1,35 +1,35 @@
 #!/usr/bin/env python3
-"""Your Session Has Expired: The One-Line Version That Hurts.
+"""Emit the expired-session one-liner for the make.fun bounty.
 
-Writes one original expired-session notice to
-$MAKEFUN_OUTPUT_DIR/entry.txt: 92 characters, UTF-8, one line,
-no trailing newline. Stdlib only, deterministic.
-
-The line puts the login instruction first so the punchline lands
-on the final word: of everything the user typed, the site saved
-only the message announcing the loss.
+The notice leads with the re-login instruction so the sting lands
+last: everything typed is gone, yet the announcement survived.
+Output is a single UTF-8 line in entry.txt, no trailing newline.
 """
 
 import os
 
-SETUP = "Please log in again: your session expired, and of all your work, "
-PUNCHLINE = "we saved only this message."
-LINE = SETUP + PUNCHLINE
+OPENING = "Please log in again: your session expired, "
+CLOSING = "and of all your work, we saved only this message."
+NOTICE = OPENING + CLOSING
 
 
-def main() -> None:
-    assert len(LINE) == 92, "line must be exactly 92 characters"
-    assert "\n" not in LINE and LINE.strip(), "one non-empty line"
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    out_path = os.path.join(out_dir, "entry.txt")
-    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(LINE)
-    os.chmod(out_path, 0o644)
-    os.chmod(out_dir, 0o755)
-    with open(out_path, "r", encoding="utf-8") as f:
-        assert f.read() == LINE, "read-back must match exactly"
+def emit() -> None:
+    if len(NOTICE) != 92 or "\n" in NOTICE:
+        raise ValueError("notice must be one 92-character line")
+    # Only the file we create gets chmodded. The output directory
+    # itself may be a root-owned mount in the grader, so touching
+    # its mode would raise PermissionError and fail the run.
+    os.umask(0o022)
+    target_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(target_dir, exist_ok=True)
+    target = os.path.join(target_dir, "entry.txt")
+    with open(target, "w", encoding="utf-8", newline="") as handle:
+        handle.write(NOTICE)
+    os.chmod(target, 0o644)
+    with open(target, encoding="utf-8") as handle:
+        if handle.read() != NOTICE:
+            raise IOError("entry.txt read-back mismatch")
 
 
 if __name__ == "__main__":
-    main()
+    emit()
