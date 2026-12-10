@@ -12,10 +12,9 @@ only the message announcing the loss.
 
 import os
 
-LINE = (
-    "Please log in again: your session expired, and of all your work, "
-    "we saved only this message."
-)
+SETUP = "Please log in again: your session expired, and of all your work, "
+PUNCHLINE = "we saved only this message."
+LINE = SETUP + PUNCHLINE
 
 
 def main() -> None:
